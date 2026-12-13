@@ -4,6 +4,7 @@ import hashlib
 import html
 import re
 from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from typing import Iterable
 
 from .config import NCR_TERMS, REMOTE_TERMS
@@ -161,6 +162,13 @@ def parse_date(value: object) -> str:
     if "30+" in lowered and "day" in lowered:
         return (utc_now() - timedelta(days=30)).date().isoformat()
 
+    try:
+        newsletter_date = parsedate_to_datetime(text)
+        if newsletter_date is not None:
+            return newsletter_date.date().isoformat()
+    except (TypeError, ValueError):
+        pass
+
     iso_candidate = text.replace("Z", "+00:00")
     try:
         return datetime.fromisoformat(iso_candidate).date().isoformat()
@@ -258,28 +266,69 @@ def infer_paid(stipend: str, salary: str, employment_type: str, explicit: bool |
 
 
 def detect_ppo(text: str) -> tuple[str, str]:
+    """Classify a listing's pre-placement-offer signal.
+
+    Returns (status, evidence) where status is one of:
+      "confirmed"  - employer explicitly guarantees a PPO / job offer
+      "conversion" - full-time conversion / post-internship offer mentioned
+      "mentioned"  - PPO or offer referenced but not guaranteed
+      ""           - no PPO evidence
+    """
     lowered = normalize_token(text)
     if not lowered:
         return "", ""
-    if any(term in lowered for term in ["confirmed ppo", "guaranteed ppo", "confirmed job offer", "guaranteed conversion"]):
-        return "confirmed", clean_text(text)
+    details = truncate(clean_text(text), 300)
     if any(
         term in lowered
         for term in [
-            "ppo",
+            "confirmed ppo",
+            "guaranteed ppo",
+            "guaranteed job offer",
+            "confirmed job offer",
+            "assured ppo",
+            "guaranteed full time offer",
+            "guaranteed full-time offer",
+            "guaranteed conversion",
+            "guaranteed placement",
+        ]
+    ):
+        return "confirmed", details
+    if any(
+        term in lowered
+        for term in [
             "pre placement offer",
             "pre-placement offer",
-            "job offer",
+            "ppo",
+        ]
+    ):
+        if any(
+            term in lowered
+            for term in ["conversion", "full time", "full-time", "fulltime", "job offer", "permanent"]
+        ):
+            return "conversion", details
+        return "mentioned", details
+    if any(
+        term in lowered
+        for term in [
             "full time offer",
             "full-time offer",
             "fulltime offer",
-            "conversion",
+            "full time conversion",
+            "full-time conversion",
+            "conversion to full time",
+            "opportunity to convert",
+            "convert to full time",
             "post internship",
             "post-internship",
-            "opportunity to convert",
+            "return offer",
+            "job offer after internship",
         ]
     ):
-        return "mentioned", clean_text(text)
+        return "conversion", details
+    if "based on performance" in lowered and any(
+        term in lowered for term in ["offer", "placement", "conversion", "permanent"]
+    ):
+        return "mentioned", details
     return "", ""
 
 
@@ -343,3 +392,31 @@ def safe_json_list(value: object) -> list:
     if value is None:
         return []
     return [value]
+
+
+PPO_RANK = {"confirmed": 3, "conversion": 2, "mentioned": 1, "": 0}
+
+
+def ppo_rank(value: str) -> int:
+    return PPO_RANK.get(value or "", 0)
+
+
+def years_mentioned(text: str) -> set[int]:
+    """Return plausible 4-digit years (2000-2099) mentioned in text."""
+    return {int(year) for year in re.findall(r"\b(20\d{2})\b", text or "")}
+
+
+def candidate_graduation_year(profile: dict) -> int | None:
+    education = profile.get("education") or []
+    entries = education if isinstance(education, list) else [education]
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        value = entry.get("graduation_year")
+        if isinstance(value, int):
+            return value
+        match = re.search(r"(20\d{2})", str(entry.get("end_date", "")))
+        if match:
+            return int(match.group(1))
+    return None
+

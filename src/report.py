@@ -6,7 +6,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from .config import APP_VERSION, NCR_CITIES, REPORT_PATH
+from .config import APP_VERSION, NCR_CITIES, PPO_LEVELS, REPORT_PATH
+from .matching import match_tier
 from .utils import days_since, truncate
 
 
@@ -19,6 +20,10 @@ SOURCE_LABELS = {
     "community_sarthz": "Community feed · Sarthz",
     "community_fresherflow": "Community feed · FresherFlow",
     "community_tivrin": "Community feed · Tivrin",
+    "remoteok": "RemoteOK",
+    "weworkremotely": "We Work Remotely",
+    "himalayas": "Himalayas",
+    "hn_hiring": "HN Who's Hiring",
 }
 
 
@@ -36,7 +41,13 @@ def render_report(
         for source, count in stats.get("sources", {}).items()
     )
     cards = "\n".join(_card(job) for job in jobs)
+    recon = _reconciliation(jobs)
     source_health = _source_health(run_info)
+    status_options = (
+        f'<option value="">All statuses ({recon["total"]})</option>'
+        f'<option value="active">Active ({recon["active"]})</option>'
+        f'<option value="stale">Closed / stale ({recon["stale"]})</option>'
+    )
     latest_run_text = "No run recorded yet"
     if run_info:
         latest_run_text = (
@@ -111,7 +122,7 @@ main {{ max-width: 1240px; margin: 0 auto; padding: 8px 24px 64px; }}
 .toolbar {{
   position: sticky; top: 12px; z-index: 10; background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 18px;
-  padding: 12px; display: grid; grid-template-columns: minmax(220px, 1fr) repeat(4, minmax(120px, auto));
+  padding: 12px; display: grid; grid-template-columns: minmax(220px, 1fr) repeat(5, minmax(110px, auto));
   gap: 10px; box-shadow: var(--shadow); margin: 8px 0 20px;
 }}
 .toolbar input, .toolbar select {{
@@ -188,6 +199,7 @@ footer {{ max-width: 1240px; margin: 0 auto; padding: 0 24px 36px; color: var(--
     <div class="stat"><strong>{stats.get('total', 0)}</strong><span>recent matches</span></div>
     <div class="stat"><strong>{stats.get('max_score', 0)}</strong><span>top score</span></div>
     <div class="stat"><strong>{stats.get('avg_score', 0)}</strong><span>average score</span></div>
+    <div class="stat"><strong>{recon['stale']}</strong><span>closed / stale</span></div>
   </div>
 </header>
 <main>
@@ -196,9 +208,10 @@ footer {{ max-width: 1240px; margin: 0 auto; padding: 0 24px 36px; color: var(--
     <select id="source"><option value="">All sources</option>{source_options}</select>
     <select id="mode"><option value="">All modes</option><option value="onsite">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select>
     <select id="score"><option value="0">Any score</option><option value="50">50+</option><option value="60">60+</option><option value="70">70+</option><option value="80">80+</option></select>
+    <select id="status">{status_options}</select>
     <select id="sort"><option value="score">Best match</option><option value="recent">Newest</option></select>
   </section>
-  <div class="result-line"><span><strong id="visible-count">{len(jobs)}</strong> results shown</span><span>{_e(latest_run_text)}</span></div>
+  <div class="result-line"><span><strong id="visible-count">{len(jobs)}</strong> of {recon['total']} rendered · {recon['active']} active · {recon['stale']} closed/stale</span><span>{_e(latest_run_text)}</span></div>
   <section id="jobs" class="grid">
     {cards}
   </section>
@@ -209,7 +222,8 @@ footer {{ max-width: 1240px; margin: 0 auto; padding: 0 24px 36px; color: var(--
       <h3>How this list was built</h3>
       <p>Listings are pulled from live public feeds and official company ATS boards. Each row is deduplicated, filtered for paid/entry-level relevance, then scored against the resume. Scores are a prioritisation aid, not a hiring prediction.</p>
       <ul>
-        <li><strong>PPO:</strong> “mentioned” means the listing text mentions a conversion/job offer; it is not a guarantee.</li>
+        <li><strong>PPO:</strong> “confirmed” is an explicit guarantee; “conversion” is a full-time conversion/offer mention; “mentioned” is unverified. None are guarantees.</li>
+        <li><strong>Status:</strong> “closed / stale” rows are retained for history and clearly labelled; use the status filter to hide them if you prefer.</li>
         <li><strong>Pay:</strong> “not disclosed” means the source did not provide a stipend/salary. It does not mean unpaid.</li>
         <li><strong>Deadlines and links:</strong> always confirm on the employer page; listings can close or change.</li>
         <li><strong>Verification:</strong> “source-live” means the listing appeared in the source feed during this run. It is not an individual employer confirmation.</li>
@@ -217,12 +231,15 @@ footer {{ max-width: 1240px; margin: 0 auto; padding: 0 24px 36px; color: var(--
     </div>
     <div class="panel">
       <h3>Source health</h3>
-      <div class="health">{source_health}</div>
+      <div class="health">
+        <div class="health-row"><span>Dashboard reconciliation</span><span class="ok">{recon['active']} active + {recon['stale']} stale = {recon['total']} rendered</span></div>
+        {source_health}
+      </div>
     </div>
   </section>
 </main>
 <footer>
-  Generated by Resume Job Finder v{_e(APP_VERSION)} · {_e(generated)} · {len(jobs)} rows rendered. Keep applications human-reviewed.
+  Generated by Resume Job Finder v{_e(APP_VERSION)} · {_e(generated)} · {len(jobs)} rows rendered ({recon['active']} active, {recon['stale']} closed/stale). Keep applications human-reviewed.
 </footer>
 <script>
 const cards = Array.from(document.querySelectorAll('.job'));
@@ -230,6 +247,7 @@ const search = document.getElementById('search');
 const source = document.getElementById('source');
 const mode = document.getElementById('mode');
 const score = document.getElementById('score');
+const status = document.getElementById('status');
 const sort = document.getElementById('sort');
 const visibleCount = document.getElementById('visible-count');
 const empty = document.getElementById('empty');
@@ -240,13 +258,15 @@ function applyFilters() {{
   const sourceValue = source.value;
   const modeValue = mode.value;
   const minScore = Number(score.value || 0);
+  const statusValue = status.value;
   let visible = 0;
   cards.forEach(card => {{
     const matchesQuery = !q || card.dataset.search.includes(q);
     const matchesSource = !sourceValue || card.dataset.source === sourceValue;
     const matchesMode = !modeValue || card.dataset.mode === modeValue;
     const matchesScore = Number(card.dataset.score || 0) >= minScore;
-    const show = matchesQuery && matchesSource && matchesMode && matchesScore;
+    const matchesStatus = !statusValue || card.dataset.status === statusValue;
+    const show = matchesQuery && matchesSource && matchesMode && matchesScore && matchesStatus;
     card.hidden = !show;
     if (show) visible += 1;
   }});
@@ -261,7 +281,7 @@ function sortCards() {{
   }});
   sorted.forEach(card => jobsEl.appendChild(card));
 }}
-[search, source, mode, score].forEach(el => el.addEventListener('input', applyFilters));
+[search, source, mode, score, status].forEach(el => el.addEventListener('input', applyFilters));
 sort.addEventListener('change', sortCards);
 applyFilters();
 </script>
@@ -291,7 +311,11 @@ def _card(job: dict) -> str:
     elif not stipend and job.get("is_paid") is True:
         stipend = "Paid · amount not listed"
     ppo = job.get("ppo") or ""
-    ppo_label = "PPO mentioned" if ppo == "mentioned" else ("PPO confirmed" if ppo == "confirmed" else "")
+    ppo_label = PPO_LEVELS.get(ppo, "") if ppo else ""
+    status = job.get("status") or "active"
+    tier = match_tier(score)
+    first_seen_days = days_since(job.get("first_seen_at") or "")
+    is_new = first_seen_days is not None and first_seen_days <= 3
     posted = _format_posted(job)
     skills = job.get("skills") or []
     chips = "".join(f'<span class="chip">{_e(skill)}</span>' for skill in skills[:8])
@@ -313,11 +337,17 @@ def _card(job: dict) -> str:
 
     badges = [
         f'<span class="badge accent">{_e(source_label or "Source")}</span>',
+        f'<span class="badge">{_e(tier)}</span>',
         f'<span class="badge">{_e(mode)}</span>',
         f'<span class="badge">{_e(employment or "Role")}</span>',
     ]
+    if is_new:
+        badges.append('<span class="badge good">NEW</span>')
+    if status != "active":
+        badges.append(f'<span class="badge warn">{_e(status.title())}</span>')
     if ppo_label:
-        badges.append(f'<span class="badge good">{_e(ppo_label)}</span>')
+        ppo_class = "good" if ppo in {"confirmed", "conversion"} else ""
+        badges.append(f'<span class="badge {ppo_class}">{_e(ppo_label)}</span>')
     if stipend:
         badges.append(f'<span class="badge">{_e(stipend)}</span>')
     if job.get("duration"):
@@ -327,9 +357,9 @@ def _card(job: dict) -> str:
     source_link = f'<a class="button secondary" href="{_e(url)}" target="_blank" rel="noopener noreferrer nofollow">View listing</a>' if url else ""
 
     return f"""
-    <article class="job" data-score="{score}" data-source="{_e(source)}" data-mode="{_e((job.get('work_mode') or 'unknown'))}" data-posted="{_e(job.get('posted_at') or '')}" data-search="{_e(search_text)}">
+    <article class="job" data-score="{score}" data-source="{_e(source)}" data-mode="{_e((job.get('work_mode') or 'unknown'))}" data-status="{_e(status)}" data-posted="{_e(job.get('posted_at') or '')}" data-search="{_e(search_text)}">
       <div class="job-top">
-        <div class="score {score_class}" title="Resume match score">{score}</div>
+        <div class="score {score_class}" title="{_e(tier)} · resume match score">{score}</div>
         <div>
           <h2><a href="{_e(url)}" target="_blank" rel="noopener noreferrer nofollow">{title}</a></h2>
           <p class="company">{company} · {location}</p>
@@ -342,6 +372,12 @@ def _card(job: dict) -> str:
       <div class="actions">{apply_link}{source_link}<span class="posted">{_e(posted)}</span></div>
     </article>
     """
+
+
+def _reconciliation(jobs: list[dict]) -> dict:
+    total = len(jobs)
+    active = sum(1 for job in jobs if (job.get("status") or "active") == "active")
+    return {"total": total, "active": active, "stale": total - active}
 
 
 def _format_posted(job: dict) -> str:

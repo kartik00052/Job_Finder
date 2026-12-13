@@ -71,49 +71,56 @@ INTERNSHIP_TYPES = {"internship", "intern", "apprenticeship", "apprentice", "tra
 
 
 def normalize_job(raw: RawJob, profile: dict) -> JobRecord | None:
+    record, _ = normalize_job_ex(raw, profile)
+    return record
+
+
+def normalize_job_ex(raw: RawJob, profile: dict) -> tuple[JobRecord | None, str]:
+    """Normalize one raw job.
+
+    Returns (record, rejection_reason). On success the reason is "".
+    Rejection reasons are short, stable codes used for pipeline reconciliation.
+    """
     title = clean_text(raw.title)
     company = clean_text(raw.company)
     url = clean_text(raw.url)
     if not title or not company or not url:
-        return None
+        return None, "missing_required_fields"
     if not url.startswith(("http://", "https://")):
-        return None
+        return None, "invalid_url"
     if clean_text(raw.status).lower() in {"closed", "expired", "inactive", "removed"}:
-        return None
-    if (
-        contains_any(title, NON_TECH_TITLE_TERMS)
-        or contains_any(title, SENIOR_TERMS)
-        or contains_any(title, INELIGIBLE_TITLE_TERMS)
-        or contains_any(company, NON_TECH_COMPANY_TERMS)
-    ):
-        return None
+        return None, "source_closed"
+    if contains_any(title, NON_TECH_TITLE_TERMS) or contains_any(title, SENIOR_TERMS):
+        return None, "non_tech_or_senior_title"
+    if contains_any(title, INELIGIBLE_TITLE_TERMS) or contains_any(company, NON_TECH_COMPANY_TERMS):
+        return None, "ineligible_level"
 
     employment_type = normalize_employment_type(raw.employment_type, title)
     if employment_type == "full_time" and not _entry_relevant(title, raw.description, employment_type):
-        return None
+        return None, "not_entry_level"
 
     description = truncate(raw.description, 8000)
     location = clean_text(raw.location)
     work_mode = detect_work_mode(f"{raw.work_mode} {location} {title}")
 
     if not _location_relevant(raw.source, location, work_mode, description):
-        return None
+        return None, "location_not_relevant"
 
     if not _tech_relevant(title, raw.skills, description, profile):
-        return None
+        return None, "no_tech_relevance"
 
     experience_min = parse_experience_min_years(f"{raw.experience} {description}")
     if experience_min is not None and experience_min > 2:
-        return None
+        return None, "experience_too_high"
 
-    if is_unpaid(f"{raw.stipend} {raw.salary}"):
-        return None
+    if is_unpaid(f"{raw.stipend} {raw.salary} {description}"):
+        return None, "unpaid"
     is_paid = infer_paid(raw.stipend, raw.salary, employment_type, raw.is_paid)
     if is_paid is False:
-        return None
+        return None, "unpaid"
 
     if raw.deadline and is_expired(raw.deadline):
-        return None
+        return None, "deadline_expired"
 
     skills = _extract_skills(f"{title} {' '.join(raw.skills)} {description}", profile)
     skills = dedupe_skills(list(raw.skills) + skills)
@@ -168,7 +175,8 @@ def normalize_job(raw: RawJob, profile: dict) -> JobRecord | None:
         match_reasons=[],
         raw_json=raw.raw,
     )
-    return record
+    return record, ""
+
 
 
 def normalize_employment_type(value: str, title: str) -> str:

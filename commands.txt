@@ -7,13 +7,15 @@ Invoke-Item .\output\jobs_dashboard.html	Opens the dashboard	Best after a run or
 All CLI options
 Command	Characteristic
 python main.py --help	Shows every supported option.
-python main.py --list-sources	Prints available source groups: ats, community, hasjob, interndoor, internshala, unstop.
+python main.py --list-sources	Prints available source groups: ats, community, hasjob, himalayas, hn_hiring (opt-in), interndoor, internshala, remoteok, unstop, weworkremotely.
 python main.py --sources internshala	Runs only one source group. Useful when debugging one adapter.
 python main.py --sources internshala,interndoor	Runs multiple specific sources. Comma-separated, no spaces required.
 python main.py --sources all	Explicitly runs every enabled source; same as default.
 python main.py --limit 50	Keeps at most 50 relevant listings per source. Lower = faster but may mark unfetched jobs stale.
 python main.py --limit 200	Allows more listings per source. Slower and may increase noise.
 python main.py --verbose	Enables debug logging, including HTTP requests. Useful for troubleshooting; produces large logs.
+python main.py --audit	Live source audit, verified-company directory and pipeline health reports. Does not modify the jobs database.
+python main.py --audit-limit 12	Per-source listing probe count used by --audit (default 8).
 python main.py --report-only	Regenerates dashboard without fetching. Use after changing report layout, not after changing filters/scoring.
 python main.py --db database\jobs.db	Uses the specified SQLite database. Default is database\jobs.db.
 python main.py --report output\jobs_dashboard.html	Writes the dashboard to a custom path.
@@ -26,7 +28,16 @@ python main.py --sources unstop --limit 50	Competitions/jobs/internships feed; c
 python main.py --sources hasjob --limit 20	Small Hasjob feed; currently very low yield.
 python main.py --sources ats --limit 50	Official company ATS boards. Slowest source; currently very selective.
 python main.py --sources community --limit 100	Aggregated GitHub feeds: Sarthz, FresherFlow, Tivrin.
+python main.py --sources remoteok --limit 50	RemoteOK API. Mostly full-time roles; strict entry-level filter keeps yield low.
+python main.py --sources weworkremotely --limit 50	We Work Remotely RSS. Best for Asia-only / India-eligible remote roles.
+python main.py --sources himalayas --limit 50	Himalayas RSS. India-eligible remote roles; small fresh-grad yield.
+python main.py --sources hn_hiring --limit 30	Opt-in experiment only. HN "Who is Hiring" freeform parsing is noisy and disabled by default.
 python main.py --sources internshala,interndoor,unstop --limit 100	Fast broad refresh without ATS/community.
+Audit and health commands
+python main.py --audit	Probes every enabled source live and regenerates source_audit.html, company_directory.html and pipeline_health.html. Does not write to the jobs database.
+python main.py --audit --audit-limit 8	Audit with a smaller per-source probe (default 8 listings) for a quicker run.
+python -m pytest	Runs the offline unit test suite (no network).
+$env:RUN_INTEGRATION="1"; python -m pytest	Includes live source reachability probes (network required).
 
 
 

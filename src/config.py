@@ -9,10 +9,14 @@ DATABASE_DIR = BASE_DIR / "database"
 DB_PATH = DATABASE_DIR / "jobs.db"
 OUTPUT_DIR = BASE_DIR / "output"
 REPORT_PATH = OUTPUT_DIR / "jobs_dashboard.html"
+SOURCE_AUDIT_PATH = OUTPUT_DIR / "source_audit.html"
+COMPANY_DIRECTORY_PATH = OUTPUT_DIR / "company_directory.html"
+PIPELINE_HEALTH_PATH = OUTPUT_DIR / "pipeline_health.html"
+PIPELINE_HEALTH_JSON = OUTPUT_DIR / "pipeline_health.json"
 LOGS_DIR = BASE_DIR / "logs"
 CACHE_DIR = DATABASE_DIR / "cache"
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -31,6 +35,9 @@ ENABLED_SOURCES = [
     "hasjob",
     "ats",
     "community",
+    "remoteok",
+    "weworkremotely",
+    "himalayas",
 ]
 
 INTERNSHALA_CATEGORIES = [
@@ -389,6 +396,10 @@ SOURCE_TRUST = {
     "community_sarthz": 2,
     "community_fresherflow": 2,
     "community_tivrin": 2,
+    "remoteok": 3,
+    "weworkremotely": 3,
+    "himalayas": 3,
+    "hn_hiring": 2,
 }
 
 MATCH_WEIGHTS = {
@@ -400,3 +411,29 @@ MATCH_WEIGHTS = {
     "recency": 5,
     "trust": 5,
 }
+
+# --- Expansion (v1.1) -------------------------------------------------------
+# Candidate eligibility used for transparent, explainable match gating.
+CANDIDATE_GRAD_YEAR = 2028
+MAX_EXPERIENCE_YEARS = 2
+
+# Score -> qualitative tier. Kept in config so UI and tests stay in sync.
+MATCH_TIERS = [
+    (80, "Excellent match"),
+    (65, "Strong match"),
+    (50, "Moderate match"),
+    (0, "Weak match"),
+]
+
+# Verified company registry (HQ / India HQ / NCR engineering office, evidence).
+COMPANY_REGISTRY_PATH = BASE_DIR / "data" / "company_registry.json"
+
+# Dedicated PPO classification levels (do not infer from company reputation).
+PPO_LEVELS = {
+    "confirmed": "Confirmed PPO",
+    "conversion": "Full-time conversion mentioned",
+    "mentioned": "PPO mentioned (unverified)",
+    "unknown": "PPO unknown",
+    "none": "No PPO evidence",
+}
+

@@ -1,22 +1,27 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import time
+from collections import Counter
 from pathlib import Path
 
 from .config import (
+    APP_VERSION,
     DB_PATH,
     ENABLED_SOURCES,
     MAX_JOBS_PER_SOURCE,
+    PIPELINE_HEALTH_JSON,
     REPORT_PATH,
 )
+from .audit import render_pipeline_health
 from .db import JobDatabase
 from .dedupe import dedupe_jobs
 from .http_client import HttpClient
 from .matching import score_jobs
 from .models import JobRecord, SourceResult
-from .normalization import normalize_job
+from .normalization import normalize_job_ex
 from .profile_manager import load_profile
 from .report import render_report
 from .sources import create_source
@@ -38,7 +43,7 @@ async def run_pipeline(
     db = JobDatabase(db_path)
     try:
         if report_only:
-            jobs = db.get_recent_jobs()
+            jobs = db.get_recent_jobs(limit=5000, include_stale=True)
             stats = db.get_stats()
             run_info = db.latest_run()
             path = render_report(jobs, stats, profile, run_info, report_path)
@@ -54,23 +59,23 @@ async def run_pipeline(
 
         raw_jobs = [job for result in source_results for job in result.jobs]
         normalized: list[JobRecord] = []
+        rejection_reasons: Counter[str] = Counter()
         for job in raw_jobs:
             try:
-                record = normalize_job(job, profile)
+                record, reason = normalize_job_ex(job, profile)
             except Exception as exc:
                 logger.debug("Normalization failed for %s: %s", job.url, exc)
+                rejection_reasons["normalization_error"] += 1
                 continue
             if record:
                 normalized.append(record)
+            else:
+                rejection_reasons[reason or "unknown"] += 1
 
         unique_jobs = dedupe_jobs(normalized)
         scored_jobs = score_jobs(unique_jobs, profile)
         new_count, updated_count = db.upsert_jobs(scored_jobs)
-        successful_sources = [
-            result.name
-            for result in source_results
-            if result.status == "ok" and result.fetched_count > 0
-        ]
+        successful_sources = [result.name for result in source_results if result.status == "ok"]
         stale_count = db.mark_stale_jobs([job.id for job in scored_jobs], successful_sources)
 
         finished_at = now_iso()
@@ -86,8 +91,37 @@ async def run_pipeline(
             "total_seen": len(normalized),
             "report_path": str(report_path),
         }
-        report_jobs = db.get_recent_jobs()
+        report_jobs = db.get_recent_jobs(limit=5000, include_stale=True)
         stats = db.get_stats()
+        health = {
+            "generated_at": finished_at,
+            "run_id": run_id,
+            "started_at": started_at,
+            "app_version": APP_VERSION,
+            "sources": source_dicts,
+            "reconciliation": {
+                "raw_fetched": len(raw_jobs),
+                "normalized": len(normalized),
+                "rejected": len(raw_jobs) - len(normalized),
+                "rejection_reasons": dict(rejection_reasons.most_common()),
+                "deduped": len(unique_jobs),
+                "duplicates_removed": len(normalized) - len(unique_jobs),
+                "scored": len(scored_jobs),
+                "new": new_count,
+                "updated": updated_count,
+                "stale_marked": stale_count,
+                "selected_for_dashboard": len(report_jobs),
+                "rendered": len(report_jobs),
+            },
+            "db_status_counts": db.counts(),
+            "stats": stats,
+        }
+        PIPELINE_HEALTH_JSON.parent.mkdir(parents=True, exist_ok=True)
+        PIPELINE_HEALTH_JSON.write_text(json.dumps(health, indent=2, ensure_ascii=False), encoding="utf-8")
+        try:
+            render_pipeline_health(health)
+        except Exception as exc:  # pragma: no cover - report must never break a run
+            logger.warning("Could not render pipeline health page: %s", exc)
         path = render_report(report_jobs, stats, profile, run_info, report_path)
         db.record_run(
             run_id=run_id,
@@ -119,6 +153,8 @@ async def run_pipeline(
             "report": str(path),
             "sources": source_dicts,
             "stats": stats,
+            "reconciliation": health["reconciliation"],
+            "health_report": str(PIPELINE_HEALTH_JSON.with_suffix(".html")),
         }
     finally:
         db.close()

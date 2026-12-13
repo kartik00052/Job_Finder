@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime artifacts (keep a local backup; do not commit personal data)
+logs/*.log
+database/jobs.db
+database/jobs.db-*
+database/cache/
+database/backups/
+output/*.html
+output/*.json
+
+# Personal data
+candidate_profile.json
+resume/*.pdf

@@ -1,8 +1,26 @@
 from __future__ import annotations
 
-from .config import MATCH_WEIGHTS, NCR_CITIES, SOURCE_TRUST, TARGET_ROLE_WEIGHTS
+from .config import (
+    CANDIDATE_GRAD_YEAR,
+    MATCH_TIERS,
+    MATCH_WEIGHTS,
+    MAX_EXPERIENCE_YEARS,
+    NCR_CITIES,
+    SOURCE_TRUST,
+    TARGET_ROLE_WEIGHTS,
+)
 from .models import JobRecord
-from .utils import clamp, contains_any, days_since, has_term, normalize_token, parse_experience_min_years
+from .utils import (
+    candidate_graduation_year,
+    clamp,
+    clean_text,
+    contains_any,
+    days_since,
+    has_term,
+    normalize_token,
+    parse_experience_min_years,
+    years_mentioned,
+)
 
 
 def score_job(job: JobRecord, profile: dict) -> JobRecord:
@@ -26,15 +44,31 @@ def score_job(job: JobRecord, profile: dict) -> JobRecord:
         reasons.append("Remote role")
 
     eligibility_score = _eligibility_score(job)
-    if job.employment_type == "internship":
+    if job.employment_type in {"internship", "apprenticeship"}:
         reasons.append("Internship / trainee level")
     elif eligibility_score >= 7:
         reasons.append("Entry-level experience signal")
 
+    grad_bonus, grad_penalty, grad_reason = _grad_year_signal(job, profile)
+    if grad_reason:
+        reasons.append(grad_reason)
+
+    experience_min = parse_experience_min_years(f"{job.experience} {job.description}")
+    experience_penalty = 0.0
+    if experience_min is not None and experience_min > MAX_EXPERIENCE_YEARS:
+        experience_penalty = min(10.0, 2.0 * (experience_min - MAX_EXPERIENCE_YEARS))
+        reasons.append(f"Experience gap: asks ~{experience_min}+ yrs")
+
     employment_score = 0.0
-    if job.ppo in {"confirmed", "mentioned"}:
-        employment_score += 4 if job.ppo == "mentioned" else 5
-        reasons.append("PPO mentioned (not guaranteed)" if job.ppo == "mentioned" else "Confirmed PPO stated")
+    if job.ppo == "confirmed":
+        employment_score += 5
+        reasons.append("Confirmed PPO stated")
+    elif job.ppo == "conversion":
+        employment_score += 4
+        reasons.append("Full-time conversion mentioned")
+    elif job.ppo == "mentioned":
+        employment_score += 3
+        reasons.append("PPO mentioned (not guaranteed)")
     if job.is_paid is True:
         employment_score += 1
         reasons.append("Paid role")
@@ -62,10 +96,32 @@ def score_job(job: JobRecord, profile: dict) -> JobRecord:
     elif trust_score >= 3:
         reasons.append("Community job board")
 
-    total = skill_score + role_score + location_score + eligibility_score + employment_score + recency_score + trust_score
+    for gap in _skill_gaps(job, profile)[:2]:
+        reasons.append(f"Skill gap (learnable): {gap}")
+
+    total = (
+        skill_score
+        + role_score
+        + location_score
+        + eligibility_score
+        + employment_score
+        + recency_score
+        + trust_score
+        + grad_bonus
+        - grad_penalty
+        - experience_penalty
+    )
     job.match_score = clamp(total)
-    job.match_reasons = _unique(reasons)[:7]
+    job.match_reasons = _unique(reasons)[:9]
     return job
+
+
+def match_tier(score: int) -> str:
+    for threshold, label in MATCH_TIERS:
+        if score >= threshold:
+            return label
+    return MATCH_TIERS[-1][1]
+
 
 
 def score_jobs(jobs: list[JobRecord], profile: dict) -> list[JobRecord]:
@@ -112,14 +168,58 @@ def _location_score(job: JobRecord) -> float:
 def _eligibility_score(job: JobRecord) -> float:
     if job.employment_type in {"internship", "apprenticeship"}:
         return 10.0
-    if job.employment_type == "trainee":
-        return 10.0
     if contains_any(job.title, ["fresher", "entry level", "junior", "graduate", "trainee", "associate"]):
         return 9.0
     experience_min = parse_experience_min_years(f"{job.experience} {job.description}")
-    if job.employment_type == "full_time" and experience_min is not None and experience_min <= 2:
+    if job.employment_type == "full_time" and experience_min is not None and experience_min <= MAX_EXPERIENCE_YEARS:
         return 7.0
     return 4.0
+
+
+_GRAD_PHRASES = (
+    "batch",
+    "pass out",
+    "passout",
+    "passing out",
+    "graduat",
+    "final year",
+    "pre final",
+    "pre-final",
+)
+
+
+def _grad_year_signal(job: JobRecord, profile: dict) -> tuple[float, float, str]:
+    """Return (bonus, penalty, reason) for graduation-batch eligibility."""
+    normalized = normalize_token(f"{job.title} {job.description}")
+    if not any(phrase in normalized for phrase in _GRAD_PHRASES):
+        return 0.0, 0.0, ""
+    candidate_year = candidate_graduation_year(profile) or CANDIDATE_GRAD_YEAR
+    years = {
+        year
+        for year in years_mentioned(normalized)
+        if candidate_year - 4 <= year <= candidate_year + 2
+    }
+    if not years:
+        return 0.0, 0.0, ""
+    if candidate_year in years:
+        return 2.0, 0.0, f"Batch-year window includes {candidate_year}"
+    listing = ", ".join(str(year) for year in sorted(years))
+    return 0.0, 6.0, f"Batch-year mismatch (listing targets {listing})"
+
+
+def _skill_gaps(job: JobRecord, profile: dict) -> list[str]:
+    aliases = [alias for _, terms in profile.get("_skill_terms", []) for alias in terms]
+    if not aliases:
+        aliases = [normalize_token(skill) for skill in profile.get("_skills_flat", [])]
+    gaps: list[str] = []
+    for skill in job.skills:
+        normalized = normalize_token(skill)
+        if len(normalized) < 2:
+            continue
+        if any(normalized == alias or alias in normalized or normalized in alias for alias in aliases):
+            continue
+        gaps.append(clean_text(skill))
+    return _unique(gaps)
 
 
 def _unique(values: list[str]) -> list[str]:

@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from .config import SOURCE_TRUST
 from .models import JobRecord
-from .utils import clean_text, now_iso
+from .utils import clean_text, now_iso, ppo_rank
 
 
 def dedupe_jobs(jobs: list[JobRecord]) -> list[JobRecord]:
@@ -38,12 +38,11 @@ def _merge_group(group: list[JobRecord]) -> JobRecord:
             result.experience = job.experience
         if len(job.description) > len(result.description):
             result.description = job.description
-        if job.ppo == "confirmed":
-            result.ppo = "confirmed"
+        if ppo_rank(job.ppo) > ppo_rank(result.ppo):
+            result.ppo = job.ppo
             result.ppo_details = job.ppo_details or result.ppo_details
-        elif job.ppo == "mentioned" and result.ppo != "confirmed":
-            result.ppo = "mentioned"
-            result.ppo_details = result.ppo_details or job.ppo_details
+        elif job.ppo == result.ppo and job.ppo_details and not result.ppo_details:
+            result.ppo_details = job.ppo_details
         if job.posted_at and (not result.posted_at or job.posted_at > result.posted_at):
             result.posted_at = job.posted_at
         if job.work_mode != "unknown" and result.work_mode == "unknown":

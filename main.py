@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from src.config import DB_PATH, ENABLED_SOURCES, LOGS_DIR, MAX_JOBS_PER_SOURCE, REPORT_PATH
+from src.audit import run_audit
 from src.pipeline import run_pipeline
 from src.sources import available_sources
 
@@ -36,6 +37,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--report", type=Path, default=REPORT_PATH, help="HTML dashboard path")
     parser.add_argument("--verbose", action="store_true", help="Enable debug logging")
     parser.add_argument("--list-sources", action="store_true", help="List available sources and exit")
+    parser.add_argument(
+        "--audit",
+        action="store_true",
+        help="Probe every source live and regenerate source_audit / company_directory / pipeline_health pages.",
+    )
+    parser.add_argument(
+        "--audit-limit",
+        type=int,
+        default=8,
+        help="Listings to request per source during --audit (default: %(default)s)",
+    )
     return parser
 
 
@@ -81,6 +93,23 @@ def main() -> None:
         parser.error("--limit must be at least 1")
 
     log_path = configure_logging(args.verbose)
+    if args.audit:
+        if args.audit_limit < 1:
+            parser.error("--audit-limit must be at least 1")
+        try:
+            summary = asyncio.run(run_audit(limit=args.audit_limit))
+        except Exception as exc:
+            logging.getLogger(__name__).exception("Audit failed")
+            print(f"Audit failed: {exc}", file=sys.stderr)
+            raise SystemExit(1)
+        print("")
+        print(f"Source audit     : {summary['source_audit']}")
+        print(f"Company directory: {summary['company_directory']}")
+        print(f"Pipeline health  : {summary['pipeline_health']}")
+        ok = sum(1 for item in summary["sources"] if item["status"] == "ok")
+        print(f"Sources returning data: {ok}/{len(summary['sources'])}")
+        print("")
+        return
     sources = parse_sources(args.sources)
     logging.getLogger(__name__).info("Starting run with sources: %s", ", ".join(sources))
 
@@ -108,6 +137,14 @@ def main() -> None:
     print(f"New       : {result.get('new', 0)}")
     print(f"Refreshed : {result.get('updated', 0)}")
     print(f"Marked stale: {result.get('stale', 0)}")
+    recon = result.get("reconciliation") or {}
+    if recon:
+        print(
+            f"Reconciled: {recon.get('raw_fetched', 0)} raw -> "
+            f"{recon.get('normalized', 0)} normalized -> {recon.get('rendered', 0)} rendered"
+        )
+    if result.get("health_report"):
+        print(f"Health    : {result.get('health_report')}")
     print(f"Log file  : {log_path}")
     failed = [item for item in result.get("sources", []) if item.get("status") == "failed"]
     if failed:

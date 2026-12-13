@@ -181,33 +181,47 @@ class JobDatabase:
             else:
                 source_filters.append("source = ?")
                 params.append(name)
-        seen_placeholders = ",".join("?" for _ in seen_ids) if seen_ids else "''"
-        params.extend(seen_ids)
+        seen_placeholders = ""
+        if seen_ids:
+            seen_placeholders = f"AND id NOT IN ({','.join('?' for _ in seen_ids)})"
+            params.extend(seen_ids)
         where = " OR ".join(source_filters)
         cursor = self.connection.execute(
             f"""
             UPDATE jobs SET status='stale'
             WHERE status='active'
               AND ({where})
-              AND id NOT IN ({seen_placeholders})
+              {seen_placeholders}
             """,
             tuple(params),
         )
         self.connection.commit()
         return cursor.rowcount
 
-    def get_recent_jobs(self, days: int = REPORT_LOOKBACK_DAYS, limit: int = 300) -> list[dict]:
+    def get_recent_jobs(
+        self,
+        days: int = REPORT_LOOKBACK_DAYS,
+        limit: int = 300,
+        include_stale: bool = False,
+    ) -> list[dict]:
         cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")
+        status_clause = "" if include_stale else "AND status = 'active'"
+        order = "status = 'active' DESC, match_score DESC" if include_stale else "match_score DESC"
         rows = self.connection.execute(
-            """
+            f"""
             SELECT * FROM jobs
-            WHERE status = 'active' AND last_seen_at >= ?
-            ORDER BY match_score DESC, posted_at DESC, last_seen_at DESC
+            WHERE last_seen_at >= ? {status_clause}
+            ORDER BY {order}, posted_at DESC, last_seen_at DESC
             LIMIT ?
             """,
             (cutoff, limit),
         ).fetchall()
         return [self._row_to_dict(row) for row in rows]
+
+    def counts(self) -> dict:
+        rows = self.connection.execute("SELECT status, COUNT(*) AS count FROM jobs GROUP BY status").fetchall()
+        return {row["status"]: row["count"] for row in rows}
+
 
     def get_stats(self, days: int = REPORT_LOOKBACK_DAYS) -> dict:
         cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")

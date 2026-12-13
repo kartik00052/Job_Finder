@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-13",
+  "notes": "Verified company registry. Every entry must cite evidence for its global HQ and its NCR engineering office. 'verified' means an official careers/locations page or authoritative source was checked on verified_on. Do not add a company from memory: capture evidence_url first. 'unknown' fields are intentionally left blank rather than guessed.",
+  "companies": [
+    {
+      "name": "UKG",
+      "aliases": ["Ultimate Kronos Group"],
+      "domains": ["ukg.com"],
+      "global_hq": {"country": "United States", "city": "Lowell, Massachusetts"},
+      "india_hq": {"city": "Noida", "state": "Uttar Pradesh"},
+      "ncr_office": {
+        "city": "Noida",
+        "state": "Uttar Pradesh",
+        "address": "",
+        "engineering": true,
+        "evidence_url": "https://www.ukg.com/about-us/locations"
+      },
+      "other_india_offices": ["Pune"],
+      "careers_url": "https://careers.ukg.com/careers",
+      "ats": "Phenom",
+      "hiring": {"internships": true, "freshers": true, "ppo": "unknown"},
+      "verification": {
+        "status": "verified",
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://www.ukg.com/about-us/locations",
+          "https://careers.ukg.com/careers"
+        ]
+      }
+    },
+    {
+      "name": "Nagarro",
+      "aliases": ["Nagarro SE"],
+      "domains": ["nagarro.com"],
+      "global_hq": {"country": "Germany", "city": "Munich"},
+      "india_hq": {"city": "Gurugram", "state": "Haryana"},
+      "ncr_office": {
+        "city": "Gurugram",
+        "state": "Haryana",
+        "address": "Plot 6B, Sector 18, Sarhol, Gurugram 122015",
+        "engineering": true,
+        "evidence_url": "https://www.nagarro.com/en/contact-us"
+      },
+      "other_india_offices": ["Noida"],
+      "careers_url": "https://www.nagarro.com/en/careers",
+      "ats": "Custom",
+      "hiring": {"internships": true, "freshers": true, "ppo": "unknown"},
+      "verification": {
+        "status": "verified",
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://www.nagarro.com/en/contact-us",
+          "https://www.nagarro.com/en/careers"
+        ]
+      }
+    },
+    {
+      "name": "Expedia Group",
+      "aliases": ["Expedia"],
+      "domains": ["expediagroup.com", "expedia.com"],
+      "global_hq": {"country": "United States", "city": "Seattle, Washington"},
+      "india_hq": {"city": "Gurugram", "state": "Haryana"},
+      "ncr_office": {
+        "city": "Gurugram",
+        "state": "Haryana",
+        "address": "DLF Cyber City / DLF Downtown, Gurugram",
+        "engineering": true,
+        "evidence_url": "https://careers.expediagroup.com/locations/"
+      },
+      "other_india_offices": ["Bengaluru"],
+      "careers_url": "https://careers.expediagroup.com/",
+      "ats": "Workday",
+      "hiring": {"internships": true, "freshers": true, "ppo": "unknown"},
+      "verification": {
+        "status": "verified",
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://careers.expediagroup.com/locations/",
+          "https://www.expediagroup.com/"
+        ]
+      }
+    },
+    {
+      "name": "Amdocs",
+      "aliases": ["Amdocs Limited"],
+      "domains": ["amdocs.com"],
+      "global_hq": {"country": "United States", "city": "Chesterfield, Missouri"},
+      "india_hq": {"city": "Gurugram", "state": "Haryana"},
+      "ncr_office": {
+        "city": "Gurugram",
+        "state": "Haryana",
+        "address": "DLF Downtown, Gurugram",
+        "engineering": true,
+        "evidence_url": "https://www.amdocs.com/careers"
+      },
+      "other_india_offices": ["Pune", "Hyderabad", "Mumbai"],
+      "careers_url": "https://jobs.amdocs.com/",
+      "ats": "Workday",
+      "hiring": {"internships": true, "freshers": true, "ppo": "unknown"},
+      "verification": {
+        "status": "verified",
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://www.amdocs.com/contact-us",
+          "https://www.amdocs.com/careers"
+        ]
+      }
+    }
+  ]
+}

@@ -4,9 +4,13 @@ from .ats import AtsSource
 from .base import BaseSource
 from .community import CommunitySource
 from .hasjob import HasjobSource
+from .himalayas import HimalayasSource
+from .hn_hiring import HnHiringSource
 from .internshala import InternshalaSource
 from .interndoor import InterndoorSource
+from .remoteok import RemoteOkSource
 from .unstop import UnstopSource
+from .weworkremotely import WeWorkRemotelySource
 
 SOURCE_REGISTRY: dict[str, type[BaseSource]] = {
     "internshala": InternshalaSource,
@@ -15,6 +19,10 @@ SOURCE_REGISTRY: dict[str, type[BaseSource]] = {
     "hasjob": HasjobSource,
     "ats": AtsSource,
     "community": CommunitySource,
+    "remoteok": RemoteOkSource,
+    "weworkremotely": WeWorkRemotelySource,
+    "himalayas": HimalayasSource,
+    "hn_hiring": HnHiringSource,
 }
 
 
