@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "name": "Kartik Sharma",
+  "email": "kartiksharma18852@gmail.com",
+  "location": "Ghaziabad, India",
+  "links": {},
+  "summary": "AI/ML engineering undergraduate building RAG, agentic AI and data pipelines in Python, with Java/Spring Boot backend experience. Published PhronesisML (PyPI, 11 LangGraph agents, MLflow); built Unearth (FastAPI, React, MCP) and architected Weftline (Kafka, PostgreSQL). Skilled in ETL, data quality, REST APIs, Docker and AWS.",
+  "education": [
+    {
+      "degree": "B.Tech, Computer Science (AI & Machine Learning)",
+      "institution": "ABES Engineering College",
+      "location": "Ghaziabad, India",
+      "start_date": "2024-09",
+      "end_date": "2028-09",
+      "graduation_year": 2028,
+      "coursework": [
+        "Data Structures and Algorithms",
+        "Object-Oriented Programming",
+        "Database Management Systems",
+        "Machine Learning",
+        "Statistics",
+        "Big Data Analytics",
+        "System Design"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "title": "AI/ML Intern",
+      "company": "Qurovo HealthCare",
+      "location": "Remote",
+      "start_date": "2026-07",
+      "end_date": "2026-08",
+      "highlights": [
+        "Built a web crawler extracting hospital data (doctors, departments, treatments, accreditations) across 11 categories.",
+        "Mapped records to a 25-field intake form; exported CSV/XLSX with data-quality and provenance reports.",
+        "Built a weighted-evidence resolver with normalization, deduplication and conflict checks."
+      ]
+    }
+  ],
+  "open_source": [
+    {
+      "name": "PhronesisML",
+      "description": "Offline-first machine learning SDK on PyPI with 11 LangGraph agents for ETL, validation, EDA, feature engineering, model recommendation and explainability, tracked with MLflow.",
+      "date": "2026-06",
+      "technologies": [
+        "Python",
+        "LangGraph",
+        "MLflow"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Unearth",
+      "description": "AI-powered database discovery and governance platform that profiles undocumented databases, infers business meaning, and exposes data as secure tools for AI agents.",
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "React",
+        "TypeScript",
+        "MCP",
+        "Docker",
+        "PostgreSQL"
+      ],
+      "highlights": [
+        "Designed a FastAPI backend, React/TypeScript dashboard, ML inference modules and MCP tool runtime.",
+        "Implemented schema-change monitoring, automated OpenAPI export and Docker Compose setup."
+      ]
+    },
+    {
+      "name": "Weftline",
+      "description": "Durable job and workflow execution engine architecture with crash-safe claiming, leases, DAG orchestration, retries and a transactional Kafka outbox.",
+      "technologies": [
+        "Java 21",
+        "Spring Boot",
+        "PostgreSQL",
+        "Flyway",
+        "Kafka",
+        "Docker"
+      ],
+      "highlights": [
+        "Architected crash-safe job engine with SKIP LOCKED claiming, worker leases, heartbeats and fencing tokens.",
+        "Designed DAG workflow orchestration with saga compensation, backoff retries and dead-letter handling."
+      ]
+    }
+  ],
+  "skills": {
+    "programming_and_data": [
+      "Python",
+      "Java",
+      "PostgreSQL",
+      "Pandas",
+      "PySpark",
+      "ETL",
+      "EDA"
+    ],
+    "ai_and_machine_learning": [
+      "PyTorch",
+      "Scikit-learn",
+      "Hugging Face",
+      "MLflow"
+    ],
+    "generative_ai": [
+      "LangGraph",
+      "LangChain",
+      "RAG",
+      "embeddings",
+      "FAISS",
+      "MCP"
+    ],
+    "backend_and_cloud": [
+      "FastAPI",
+      "Spring Boot",
+      "REST APIs",
+      "Kafka",
+      "Docker",
+      "CI/CD",
+      "AWS"
+    ],
+    "frontend": [
+      "React",
+      "TypeScript"
+    ],
+    "tooling": [
+      "Git",
+      "GitHub",
+      "pytest",
+      "Flyway",
+      "Testcontainers",
+      "Micrometer",
+      "Linux"
+    ]
+  },
+  "certifications": [
+    {
+      "name": "Oracle Certified Foundations Associate, Agentic AI",
+      "issuer": "Oracle",
+      "date": "2026-06"
+    },
+    {
+      "name": "AWS Academy Graduate, Cloud Architecting",
+      "issuer": "AWS Academy",
+      "date": "2026-05"
+    },
+    {
+      "name": "AWS Academy Graduate, Cloud Foundations",
+      "issuer": "AWS Academy",
+      "date": "2025-12"
+    }
+  ],
+  "preferences": {
+    "target_roles": [
+      "AI Intern",
+      "Machine Learning Intern",
+      "Data Science Intern",
+      "Python Developer",
+      "Software Engineer Intern",
+      "Backend Developer",
+      "Full Stack Developer",
+      "Data Analyst",
+      "AI Engineer",
+      "Graduate Engineer Trainee",
+      "Associate Software Engineer",
+      "SDET"
+    ],
+    "employment_types": [
+      "internship",
+      "apprenticeship",
+      "trainee",
+      "graduate",
+      "entry_level",
+      "full_time"
+    ],
+    "locations": [
+      "Noida",
+      "Greater Noida",
+      "Gurugram",
+      "Gurgaon",
+      "Delhi",
+      "New Delhi",
+      "Ghaziabad",
+      "Faridabad",
+      "Delhi NCR"
+    ],
+    "work_modes": [
+      "onsite",
+      "hybrid",
+      "remote"
+    ],
+    "paid_only": true,
+    "prefer_ppo": true,
+    "require_ppo": false,
+    "min_stipend_inr_month": null,
+    "max_experience_years": 2,
+    "exclude_keywords": [
+      "sales",
+      "inside sales",
+      "business development",
+      "marketing",
+      "digital marketing",
+      "content writing",
+      "copywriter",
+      "social media",
+      "customer support",
+      "customer service",
+      "telecalling",
+      "bpo",
+      "recruiter",
+      "human resources",
+      "hr intern",
+      "finance",
+      "accounting",
+      "legal",
+      "clinical",
+      "pharma",
+      "civil engineering",
+      "mechanical engineering",
+      "electrical engineering",
+      "hardware",
+      "cad",
+      "bim",
+      "video editor",
+      "graphic design",
+      "ui/ux design",
+      "product design",
+      "operations",
+      "founder's office",
+      "growth",
+      "brand",
+      "relationship manager",
+      "commission only",
+      "unpaid",
+      "pay to join",
+      "training fee"
+    ]
+  }
+}

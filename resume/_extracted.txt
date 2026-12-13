@@ -1,0 +1,45 @@
+Kartik Sharma
+✉kartiksharma18852@gmail.com|/linkedin-inLinkedIn|/githubGitHub|/codeLeetCode|/gl⌢bePortfolio|Ghaziabad, India
+Summary
+AI/ML engineering undergraduate building RAG, agentic AI and data pipelines in Python, with Java/Spring Boot
+backend experience. PublishedPhronesisML(PyPI, 11 LangGraph agents, MLﬂow); builtUnearth(FastAPI, React,
+MCP) and architectedW eftline(Kafka, PostgreSQL). Skilled in ETL, data quality, REST APIs, Docker and AWS.
+Education
+B.T ech, Computer Science (AI & Machine Learning)Sep. 2024 – Sep. 2028
+ABES Engineering College Ghaziabad, India
+Coursework:DSA, OOP, DBMS, Machine Learning, Statistics, Big Data Analytics, System Design
+Work Experience
+AI/ML Intern/githubGitHub Jul. 2026 – Aug. 2026
+Qurovo HealthCare Remote
+•Built a web crawler extracting hospital data (doctors, departments, treatments, accreditations) across 11 categories.
+•Mapped records to a 25-ﬁeld intake form; exported CSV/XLSX with data-quality and provenance reports.
+•Built a weighted-evidence resolver with normalization, deduplication and conﬂict checks.
+Open Source
+PhronesisML/githubGitHub/cubePyPI Jun. 2026
+Oﬄine-ﬁrst machine learning SDK on PyPI with 11 LangGraph agents for ETL, validation, EDA, feature engineering, model
+recommendation and explainability, tracked with MLﬂow.
+Projects
+Unearth/githubGitHub
+AI-Powered Database Discovery & Governance Platform Python (FastAPI), React, TypeScript, MCP, Docker, PostgreSQL
+•Built a semantic discovery platform that proﬁles undocumented databases, infers business meaning, and exposes data
+as secure tools for AI agents.
+•Designed a FastAPI backend, React/TypeScript dashboard, ML inference modules and MCP tool runtime.
+•Implemented schema-change monitoring, automated OpenAPI export and Docker Compose setup.
+W eftline/githubGitHub
+Durable Job & Workﬂow Execution Engine (Architecture) Java 21, Spring Boot, PostgreSQL, Flyway, Kafka, Docker
+•Architected a crash-safe job engine (Java 21, Spring Boot, PostgreSQL) with SKIP LOCKED claiming, worker leases,
+heartbeats and fencing tokens.
+•Designed DAG workﬂow orchestration with saga compensation, backoﬀ retries, dead-letter handling and tenant-fair
+scheduling.
+•Speciﬁed REST APIs, a transactional Kafka outbox, Micrometer metrics and Testcontainers recovery tests.
+Skills
+Programming & Data:Python, Java,PostgreSQL, Pandas, PySpark, ETL,EDA
+AI & Machine Learning:PyTorch, Scikit-learn, Hugging Face, MLﬂow
+Generative AI:LangGraph, LangChain, RAG, embeddings,FAISS, MCP
+Backend & Cloud:FastAPI , Spring Boot, REST APIs, Kafka, Docker, CI/CD, AWS
+F rontend:React, TypeScript
+T ooling:Git, GitHub, pytest, Flyway, Testcontainers, Micrometer, Linux
+Certiﬁcations
+•Oracle Certiﬁed Foundations Associate, Agentic AI — Jun. 2026
+•AWS Academy Graduate, Cloud Architecting — May 2026
+•AWS Academy Graduate, Cloud Foundations — Dec. 2025

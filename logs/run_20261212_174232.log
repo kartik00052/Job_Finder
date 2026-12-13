@@ -1,0 +1,77 @@
+2026-12-12 17:42:32,518 | INFO    | __main__ | Starting run with sources: internshala, interndoor, unstop, hasjob, ats, community
+2026-12-12 17:42:33,163 | INFO    | httpx | HTTP Request: GET https://raw.githubusercontent.com/FresherFlow/India-Jobs-Internships/main/data/jobs.json "HTTP/1.1 200 OK"
+2026-12-12 17:42:33,317 | INFO    | httpx | HTTP Request: GET https://raw.githubusercontent.com/Tivrin/india-fresher-off-campus-jobs-2026/main/data/jobs.json "HTTP/1.1 200 OK"
+2026-12-12 17:42:33,543 | INFO    | httpx | HTTP Request: GET https://raw.githubusercontent.com/Sarthzk/internship-tracker/main/data/listings.json "HTTP/1.1 200 OK"
+2026-12-12 17:42:33,600 | INFO    | src.sources.community | Community feeds: 40 relevant listings
+2026-12-12 17:42:33,600 | INFO    | src.pipeline | Source community: 40 jobs in 0.8s
+2026-12-12 17:42:33,614 | INFO    | httpx | HTTP Request: GET https://boards-api.greenhouse.io/v1/boards/porter/jobs?content=true "HTTP/1.1 200 OK"
+2026-12-12 17:42:33,717 | INFO    | httpx | HTTP Request: GET https://boards-api.greenhouse.io/v1/boards/inmobi/jobs?content=true "HTTP/1.1 200 OK"
+2026-12-12 17:42:33,743 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/software-development-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:33,782 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/machine-learning-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:33,843 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/artificial-intelligence-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:33,850 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/python-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:34,045 | INFO    | httpx | HTTP Request: GET https://hasjob.co/feed "HTTP/1.1 200 OK"
+2026-12-12 17:42:34,517 | INFO    | src.sources.hasjob | Hasjob: 1 relevant listings
+2026-12-12 17:42:34,517 | INFO    | src.pipeline | Source hasjob: 1 jobs in 1.7s
+2026-12-12 17:42:34,518 | INFO    | httpx | HTTP Request: GET https://boards-api.greenhouse.io/v1/boards/groww/jobs?content=true "HTTP/1.1 200 OK"
+2026-12-12 17:42:34,522 | INFO    | httpx | HTTP Request: GET https://boards-api.greenhouse.io/v1/boards/glance/jobs?content=true "HTTP/1.1 200 OK"
+2026-12-12 17:42:34,543 | INFO    | httpx | HTTP Request: GET https://interndoor.com/data/jobs.json "HTTP/1.1 200 OK"
+2026-12-12 17:42:36,172 | INFO    | src.sources.interndoor | Interndoor: 93 relevant listings
+2026-12-12 17:42:36,176 | INFO    | src.pipeline | Source interndoor: 93 jobs in 3.4s
+2026-12-12 17:42:36,177 | INFO    | httpx | HTTP Request: GET https://unstop.com/api/public/opportunity/search-result?opportunity=internships&page=1 "HTTP/1.1 200 OK"
+2026-12-12 17:42:36,182 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/data-science-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:36,537 | INFO    | httpx | HTTP Request: GET https://api.ashbyhq.com/posting-api/job-board/sarvam "HTTP/1.1 200 OK"
+2026-12-12 17:42:36,703 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/rest-api-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:36,978 | INFO    | httpx | HTTP Request: GET https://api.lever.co/v0/postings/cred?mode=json "HTTP/1.1 200 OK"
+2026-12-12 17:42:37,008 | INFO    | httpx | HTTP Request: GET https://unstop.com/api/public/opportunity/search-result?opportunity=internships&page=2 "HTTP/1.1 200 OK"
+2026-12-12 17:42:37,059 | INFO    | httpx | HTTP Request: GET https://api.ashbyhq.com/posting-api/job-board/atlan "HTTP/1.1 200 OK"
+2026-12-12 17:42:37,285 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/node-js-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:37,570 | INFO    | httpx | HTTP Request: GET https://unstop.com/api/public/opportunity/search-result?opportunity=internships&page=3 "HTTP/1.1 200 OK"
+2026-12-12 17:42:37,616 | INFO    | httpx | HTTP Request: GET https://api.ashbyhq.com/posting-api/job-board/scaler "HTTP/1.1 200 OK"
+2026-12-12 17:42:37,680 | INFO    | httpx | HTTP Request: GET https://api.lever.co/v0/postings/mindtickle?mode=json "HTTP/1.1 200 OK"
+2026-12-12 17:42:37,707 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/java-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:37,930 | INFO    | httpx | HTTP Request: GET https://api.lever.co/v0/postings/meesho?mode=json "HTTP/1.1 200 OK"
+2026-12-12 17:42:38,093 | INFO    | httpx | HTTP Request: GET https://api.smartrecruiters.com/v1/companies/swiggy/postings?limit=100 "HTTP/1.1 200 OK"
+2026-12-12 17:42:38,292 | INFO    | httpx | HTTP Request: GET https://unstop.com/api/public/opportunity/search-result?opportunity=internships&page=4 "HTTP/1.1 200 OK"
+2026-12-12 17:42:38,471 | INFO    | httpx | HTTP Request: GET https://api.smartrecruiters.com/v1/companies/cars24/postings?limit=100 "HTTP/1.1 200 OK"
+2026-12-12 17:42:38,481 | INFO    | httpx | HTTP Request: GET https://api.smartrecruiters.com/v1/companies/freshworks/postings?limit=100 "HTTP/1.1 200 OK"
+2026-12-12 17:42:38,567 | INFO    | httpx | HTTP Request: GET https://api.smartrecruiters.com/v1/companies/unacademy/postings?limit=100 "HTTP/1.1 200 OK"
+2026-12-12 17:42:38,607 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/generative-ai-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:38,838 | INFO    | httpx | HTTP Request: GET https://api.smartrecruiters.com/v1/companies/whatfix/postings?limit=100 "HTTP/1.1 200 OK"
+2026-12-12 17:42:38,840 | INFO    | src.sources.ats | ATS: 1 relevant listings
+2026-12-12 17:42:38,840 | INFO    | src.pipeline | Source ats: 1 jobs in 6.0s
+2026-12-12 17:42:38,956 | INFO    | httpx | HTTP Request: GET https://unstop.com/api/public/opportunity/search-result?opportunity=internships&page=5 "HTTP/1.1 200 OK"
+2026-12-12 17:42:39,597 | INFO    | httpx | HTTP Request: GET https://unstop.com/api/public/opportunity/search-result?opportunity=jobs&page=1 "HTTP/1.1 200 OK"
+2026-12-12 17:42:39,616 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/backend-development-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:40,337 | INFO    | httpx | HTTP Request: GET https://unstop.com/api/public/opportunity/search-result?opportunity=jobs&page=2 "HTTP/1.1 200 OK"
+2026-12-12 17:42:40,671 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/python-internship/page-2/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:40,929 | INFO    | httpx | HTTP Request: GET https://unstop.com/api/public/opportunity/search-result?opportunity=jobs&page=3 "HTTP/1.1 200 OK"
+2026-12-12 17:42:41,555 | INFO    | httpx | HTTP Request: GET https://unstop.com/api/public/opportunity/search-result?opportunity=jobs&page=4 "HTTP/1.1 200 OK"
+2026-12-12 17:42:41,623 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/machine-learning-internship/page-2/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:42,168 | INFO    | httpx | HTTP Request: GET https://unstop.com/api/public/opportunity/search-result?opportunity=jobs&page=5 "HTTP/1.1 200 OK"
+2026-12-12 17:42:42,219 | INFO    | src.sources.unstop | Unstop: 6 relevant listings
+2026-12-12 17:42:42,222 | INFO    | src.pipeline | Source unstop: 6 jobs in 9.4s
+2026-12-12 17:42:42,442 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/artificial-intelligence-internship/page-2/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:42,876 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/full-stack-development-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:43,558 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/data-science-internship/page-2/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:44,002 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/java-internship/page-2/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:44,922 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/python-internship-in-noida/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:45,766 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/software-development-internship/page-2/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:47,078 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/software-development-internship-in-noida/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:47,855 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/react-js-internship/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:49,225 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/python-internship-in-delhi/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:50,206 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/python-internship-in-gurgaon/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:51,285 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/software-development-internship-in-gurgaon/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:52,502 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/software-development-internship-in-delhi/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:53,895 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/machine-learning-internship-in-delhi/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:54,776 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/machine-learning-internship-in-gurgaon/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:55,580 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/data-science-internship-in-delhi/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:56,345 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/data-science-internship-in-gurgaon/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:57,728 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/machine-learning-internship-in-noida/ "HTTP/1.1 200 OK"
+2026-12-12 17:42:58,748 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/artificial-intelligence-internship-in-delhi/ "HTTP/1.1 200 OK"
+2026-12-12 17:43:00,101 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/data-science-internship-in-noida/ "HTTP/1.1 200 OK"
+2026-12-12 17:43:01,128 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/artificial-intelligence-internship-in-noida/ "HTTP/1.1 200 OK"
+2026-12-12 17:43:02,147 | INFO    | httpx | HTTP Request: GET https://internshala.com/internships/artificial-intelligence-internship-in-gurgaon/ "HTTP/1.1 200 OK"
+2026-12-12 17:43:02,468 | INFO    | src.pipeline | Source internshala: 100 jobs in 29.6s
+2026-12-12 17:43:08,387 | INFO    | src.pipeline | Run complete: 241 raw, 203 normalized, 198 unique scored, 1 new, 197 refreshed, 2 stale
+2026-12-12 17:43:08,387 | INFO    | src.pipeline | Dashboard: C:\Users\karti\OneDrive\Documents\Desktop\resume handbook\resume job finder\output\jobs_dashboard.html

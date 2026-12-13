@@ -1,0 +1,72 @@
+Best everyday commands
+Command	What it does	Characteristics
+python main.py --limit 100	Recommended daily/full run	Fetches all enabled sources, filters/scans, updates SQLite, writes dashboard. 100 is per-source.
+python main.py	Full run with default limit	Same as above, but uses default 120 listings per source.
+python main.py --report-only	Rebuilds the HTML dashboard from the existing database	No network calls, fast, does not add/refresh jobs.
+Invoke-Item .\output\jobs_dashboard.html	Opens the dashboard	Best after a run or report rebuild.
+All CLI options
+Command	Characteristic
+python main.py --help	Shows every supported option.
+python main.py --list-sources	Prints available source groups: ats, community, hasjob, interndoor, internshala, unstop.
+python main.py --sources internshala	Runs only one source group. Useful when debugging one adapter.
+python main.py --sources internshala,interndoor	Runs multiple specific sources. Comma-separated, no spaces required.
+python main.py --sources all	Explicitly runs every enabled source; same as default.
+python main.py --limit 50	Keeps at most 50 relevant listings per source. Lower = faster but may mark unfetched jobs stale.
+python main.py --limit 200	Allows more listings per source. Slower and may increase noise.
+python main.py --verbose	Enables debug logging, including HTTP requests. Useful for troubleshooting; produces large logs.
+python main.py --report-only	Regenerates dashboard without fetching. Use after changing report layout, not after changing filters/scoring.
+python main.py --db database\jobs.db	Uses the specified SQLite database. Default is database\jobs.db.
+python main.py --report output\jobs_dashboard.html	Writes the dashboard to a custom path.
+python main.py --db database\test.db --report output\test_dashboard.html	Isolated test run; does not touch the real database or dashboard.
+Source-specific commands
+Command	Best use
+python main.py --sources internshala --limit 100	Largest source; internships, remote roles, NCR roles.
+python main.py --sources interndoor --limit 100	Full-time entry-level/associate roles and internships.
+python main.py --sources unstop --limit 50	Competitions/jobs/internships feed; currently small yield.
+python main.py --sources hasjob --limit 20	Small Hasjob feed; currently very low yield.
+python main.py --sources ats --limit 50	Official company ATS boards. Slowest source; currently very selective.
+python main.py --sources community --limit 100	Aggregated GitHub feeds: Sarthz, FresherFlow, Tivrin.
+python main.py --sources internshala,interndoor,unstop --limit 100	Fast broad refresh without ATS/community.
+
+
+
+
+
+Safe testing commands
+# Isolated test database and dashboard
+python main.py --sources hasjob --limit 5 --db database\test.db --report output\test_dashboard.html
+
+# Test one adapter with detailed logs
+python main.py --sources ats --limit 20 --verbose
+
+# Syntax-check the whole project
+python -m compileall -q src main.py
+
+# Rebuild dashboard without fetching
+python main.py --report-only
+Dashboard and log commands
+# Open dashboard
+Invoke-Item .\output\jobs_dashboard.html
+
+# List five newest logs
+Get-ChildItem .\logs | Sort-Object LastWriteTime -Descending | Select-Object -First 5
+
+# Show the newest log's last 50 lines
+Get-Content (Get-ChildItem .\logs | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName -Tail 50
+
+# Check dashboard file size and modified time
+Get-Item .\output\jobs_dashboard.html | Select-Object Length, LastWriteTime
+Twice-daily automation
+$action = New-ScheduledTaskAction `
+  -Execute "python.exe" `
+  -Argument "main.py --limit 100" `
+  -WorkingDirectory "C:\Users\karti\OneDrive\Documents\Desktop\resume handbook\resume job finder"
+
+$trigger1 = New-ScheduledTaskTrigger -Daily -At 8:00am
+$trigger2 = New-ScheduledTaskTrigger -Daily -At 8:00pm
+
+Register-ScheduledTask `
+  -TaskName "Resume Job Finder" `
+  -Action $action `
+  -Trigger $trigger1, $trigger2 `
+  -Description "Run resume job search twice daily"
